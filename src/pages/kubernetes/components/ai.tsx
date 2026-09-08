@@ -16,7 +16,6 @@ import {
   Drawer,
   Flex,
   FloatButton,
-  Select,
   Space,
   Tag,
   Tooltip,
@@ -33,7 +32,6 @@ import {
   type CopilotStyleMap,
 } from '@/pages/kubernetes/components/ai_content_stream';
 import type { ChatRequest } from '@/services/ai_copilot.d';
-import { getCurrentViewInfo } from '@/utils/global';
 
 export type QuicklyQuestion = {
   mode?: 'agent';
@@ -57,8 +55,6 @@ export type CopilotChatProps = {
     questionType?: 'log' | 'chat' | 'resource' | 'inspection';
   };
 };
-
-type SkillOption = { id: string; name: string; mode: 'agent' };
 
 const useCopilotStyle = createStyles(({ css }) => ({
   copilotShell: css`
@@ -411,7 +407,6 @@ export const AICopilot: React.FC<CopilotChatProps> = (props) => {
   const { styles } = useCopilotStyle();
   const viewStyles = styles as CopilotStyleMap;
   const { token } = theme.useToken();
-  const { namespace } = getCurrentViewInfo();
   const mainPanelRef = useRef<HTMLDivElement | null>(null);
   const streamEndRef = useRef<HTMLDivElement | null>(null);
   const attachmentsRef = useRef<GetRef<typeof Attachments>>(null);
@@ -423,8 +418,6 @@ export const AICopilot: React.FC<CopilotChatProps> = (props) => {
   const [questions, setQuestions] = useState<QuicklyQuestion[]>(
     props.questions || [],
   );
-  const [skills, setSkills] = useState<SkillOption[]>([]);
-  const [selectedSkill, setSelectedSkill] = useState<string>('k8s-default');
   const {
     loading,
     sendMessage,
@@ -439,50 +432,6 @@ export const AICopilot: React.FC<CopilotChatProps> = (props) => {
     () => createAiMarkdownRenderer(intl),
     [intl],
   );
-
-  useEffect(() => {
-    const filterSkills: SkillOption[] = [
-      {
-        id: 'k8s-default',
-        name: intl.formatMessage({ id: 'copilot.chat.skill.k8s-default' }),
-        mode: 'agent',
-      },
-    ];
-    if (namespace) {
-      filterSkills.push({
-        id: 'k8s-namespace-inspect',
-        name: intl.formatMessage({
-          id: 'copilot.chat.skill.k8s-namespace-inspect',
-        }),
-        mode: 'agent',
-      });
-    } else {
-      filterSkills.push({
-        id: 'k8s-cluster-inspect',
-        name: intl.formatMessage({
-          id: 'copilot.chat.skill.k8s-cluster-inspect',
-        }),
-        mode: 'agent',
-      });
-    }
-    if (props.externalSkills?.includes('k8s-log-diagnose-from-user-content')) {
-      filterSkills.push({
-        id: 'k8s-log-diagnose-from-user-content',
-        name: intl.formatMessage({
-          id: 'copilot.chat.skill.k8s-log-diagnose-from-user-content',
-        }),
-        mode: 'agent',
-      });
-    }
-    if (props.externalSkills?.includes('k8s-troubleshoot')) {
-      filterSkills.push({
-        id: 'k8s-troubleshoot',
-        name: intl.formatMessage({ id: 'copilot.chat.skill.k8s-troubleshoot' }),
-        mode: 'agent',
-      });
-    }
-    setSkills(filterSkills);
-  }, [intl, namespace, props.externalSkills]);
 
   useEffect(() => {
     const defaultQuestions = [...(props.questions || [])];
@@ -531,7 +480,7 @@ export const AICopilot: React.FC<CopilotChatProps> = (props) => {
       skillId:
         props.externalMessage.questionType === 'log'
           ? 'k8s-log-diagnose-from-user-content'
-          : selectedSkill,
+          : 'k8s-default',
       kind: props.kind,
       name: props.name,
       apiVersion: props.apiVersion,
@@ -554,10 +503,6 @@ export const AICopilot: React.FC<CopilotChatProps> = (props) => {
     return () => window.cancelAnimationFrame(frame);
   }, [runList, loading]);
 
-  const applySkillSelection = (skillId: string) => {
-    setSelectedSkill(skillId);
-  };
-
   const submitQuestion = (messageText: string, skillId?: string) => {
     const requestId = nanoid();
     const request: ChatRequest = {
@@ -565,7 +510,7 @@ export const AICopilot: React.FC<CopilotChatProps> = (props) => {
       sessionId,
       message: messageText,
       mode: 'agent',
-      skillId: skillId || selectedSkill,
+      skillId: skillId || 'k8s-default',
       namespace: props.namespace || '',
       kind: props.kind,
       name: props.name,
@@ -638,19 +583,8 @@ export const AICopilot: React.FC<CopilotChatProps> = (props) => {
   const chatSender = (
     <div className={styles.senderDock}>
       <Flex vertical gap="middle">
-        <Flex gap={10} wrap>
-          <Select
-            disabled={loading}
-            style={{ minWidth: 220 }}
-            placeholder={intl.formatMessage({ id: 'copilot.skills' })}
-            value={selectedSkill}
-            onChange={(value) => applySkillSelection(String(value))}
-            options={skills.map((item) => ({
-              label: item.name,
-              value: item.id,
-            }))}
-          />
-          {runList.length > 0 && (
+        {runList.length > 0 && (
+          <Flex gap={10} wrap>
             <Button
               disabled={loading}
               icon={<DownloadOutlined />}
@@ -658,8 +592,8 @@ export const AICopilot: React.FC<CopilotChatProps> = (props) => {
             >
               {intl.formatMessage({ id: 'copilot.messages.download' })}
             </Button>
-          )}
-        </Flex>
+          </Flex>
+        )}
         <Sender
           style={{
             borderRadius: 20,
@@ -701,7 +635,7 @@ export const AICopilot: React.FC<CopilotChatProps> = (props) => {
             if (!inputValue.trim()) {
               return;
             }
-            submitQuestion(inputValue, selectedSkill);
+            submitQuestion(inputValue);
             setInputValue('');
           }}
           onCancel={cancelRequest}
@@ -730,8 +664,7 @@ export const AICopilot: React.FC<CopilotChatProps> = (props) => {
               className={styles.suggestionButton}
               icon={<FaRegHandPointRight style={{ fontSize: 14 }} />}
               onClick={() => {
-                const skillId = item.skill || selectedSkill;
-                applySkillSelection(skillId);
+                const skillId = item.skill || 'k8s-default';
                 submitQuestion(item.question, skillId);
               }}
             >
