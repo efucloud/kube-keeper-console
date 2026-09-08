@@ -1124,7 +1124,6 @@ const IndexDashboard: React.FC = () => {
         visibleView={ownerVisible}
         ownerReferences={patchStatefulSet?.metadata?.ownerReferences || []}
         setVisible={setOwnerVisible}
-        api='apis'
       />}
       {imageVisible && <>
         <PatchImages

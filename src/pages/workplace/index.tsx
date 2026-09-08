@@ -3,11 +3,10 @@ import { Access, FormattedMessage, useAccess, useIntl, useModel } from '@umijs/m
 import { Avatar, Button, Card, Divider, Input, List, Skeleton, Space } from 'antd';
 import { MailOutlined, MobileOutlined, ReloadOutlined } from '@ant-design/icons';
 import { Welcome } from '@ant-design/x';
-import { clusterServerGroups } from '@/services/cluster.api';
 import { canAccessClusters } from '@/services/personal.api';
 import type { AuthedUserInfo } from '@/services/common';
 import type { UserAccessCluster, UserAccessClusterList } from '@/services/kubernetes';
-import { appendKubernetesViewQuery, getColorPrimary, saveClusterApiVersions, saveClusterFeatures, saveClusterVersion } from '@/utils/global';
+import { appendKubernetesViewQuery, getColorPrimary, saveClusterFeatures, saveClusterVersion } from '@/utils/global';
 import useStyles from '@/pages/kubernetes/workplace/style.style';
 import { ClusterConnect, ClusterOverView } from '@/pages/kubernetes/workplace/cluster/overview';
 import InfiniteScroll from 'react-infinite-scroll-component';
@@ -84,10 +83,6 @@ const Workplace: FC = () => {
             `${item.version?.major || 0}.${item.version?.minor || 0}`,
           );
           saveClusterFeatures(item.code, item?.features || []);
-          clusterServerGroups({ cluster: item.code }).then((res) => {
-            const groups = res as string;
-            saveClusterApiVersions(item.code, groups);
-          });
         });
         setClusterTotal(data?.total || 0);
         setClusterPage(page + 1);

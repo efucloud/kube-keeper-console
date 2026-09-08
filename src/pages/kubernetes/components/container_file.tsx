@@ -115,6 +115,7 @@ type RenameDialogState = {
 const ROOT_PATH = '/';
 const TEXT_PREVIEW_LIMIT = 256 * 1024;
 const LARGE_FILE_UPLOAD_THRESHOLD = 20 * 1024 * 1024;
+const directoryRequests = new Map<string, Promise<NormalizedFileEntry[]>>();
 
 const normalizePath = (value?: string): string => {
   const raw = (value || ROOT_PATH).trim().replace(/\\/g, '/');
@@ -880,7 +881,7 @@ export const PodContainerFile: React.FC<ContainerFileProps> = (props) => {
   const [treeData, setTreeData] = useState<ExplorerNode[]>([
     createRootNode(ROOT_PATH),
   ]);
-  const [expandedKeys, setExpandedKeys] = useState<string[]>([ROOT_PATH]);
+  const [expandedKeys, setExpandedKeys] = useState<string[]>([]);
   const [searchValue, setSearchValue] = useState<string>('');
   const [directoryLoading, setDirectoryLoading] = useState<boolean>(false);
   const [uploading, setUploading] = useState<boolean>(false);
@@ -914,16 +915,40 @@ export const PodContainerFile: React.FC<ContainerFileProps> = (props) => {
 
   const fetchDirectoryEntries = useCallback(
     async (dirPath: string, nextContainer = container) => {
-      const result = await listClusterPodFiles<PodFileList>({
+      const normalizedDirPath = normalizePath(dirPath);
+      const requestKey = [
+        props.cluster,
+        props.namespace,
+        props.pod,
+        nextContainer,
+        normalizedDirPath,
+      ].join('\0');
+      const pendingRequest = directoryRequests.get(requestKey);
+      if (pendingRequest) {
+        return pendingRequest;
+      }
+
+      const request = listClusterPodFiles<PodFileList>({
         cluster: props.cluster,
         namespace: props.namespace,
         pod: props.pod,
         container: nextContainer,
-        path: toQueryPath(dirPath),
-      });
-      return (result?.entries || [])
-        .map((item) => normalizeEntry(item))
-        .filter(Boolean) as NormalizedFileEntry[];
+        path: toQueryPath(normalizedDirPath),
+      }).then(
+        (result) =>
+          (result?.entries || [])
+            .map((item) => normalizeEntry(item))
+            .filter(Boolean) as NormalizedFileEntry[],
+      );
+      directoryRequests.set(requestKey, request);
+
+      try {
+        return await request;
+      } finally {
+        if (directoryRequests.get(requestKey) === request) {
+          directoryRequests.delete(requestKey);
+        }
+      }
     },
     [container, props.cluster, props.namespace, props.pod],
   );
@@ -960,7 +985,7 @@ export const PodContainerFile: React.FC<ContainerFileProps> = (props) => {
       setPathInput(normalizedRoot);
       setCurrentPath(normalizedRoot);
       setSelectedNodePath(normalizedRoot);
-      setExpandedKeys([normalizedRoot]);
+      setExpandedKeys([]);
       setTreeData([createRootNode(normalizedRoot)]);
       try {
         const entries = await fetchDirectoryEntries(
@@ -975,6 +1000,7 @@ export const PodContainerFile: React.FC<ContainerFileProps> = (props) => {
             children,
           },
         ]);
+        setExpandedKeys([normalizedRoot]);
       } finally {
         setDirectoryLoading(false);
       }

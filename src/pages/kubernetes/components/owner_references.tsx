@@ -5,8 +5,7 @@ import { saveAs } from 'file-saver';
 import { useState } from 'react';
 import { clusterGetProxy } from '@/services/cluster_proxy.api';
 import { IIoK8sApimachineryPkgApisMetaV1OwnerReference } from '@kubernetes-models/apimachinery/apis/meta/v1/OwnerReference';
-import { getClusterApiVersionDetail, getHeight } from '@/utils/global';
-import { ClusterServerGroup } from '@/services/kubernetes';
+import { getHeight } from '@/utils/global';
 import { FormattedMessage, useIntl } from '@umijs/max';
 export type OwnerReferencesProps = {
   cluster: string;
@@ -15,7 +14,21 @@ export type OwnerReferencesProps = {
   visibleView: boolean;
   setVisible: (v: boolean) => void;
   plural?: string;
-  api: string;
+};
+
+const ownerResourceNames: Record<string, string> = {
+  ControllerRevision: 'controllerrevisions',
+  CronJob: 'cronjobs',
+  DaemonSet: 'daemonsets',
+  Deployment: 'deployments',
+  Job: 'jobs',
+  Node: 'nodes',
+  PersistentVolumeClaim: 'persistentvolumeclaims',
+  Pod: 'pods',
+  ReplicaSet: 'replicasets',
+  ReplicationController: 'replicationcontrollers',
+  Service: 'services',
+  StatefulSet: 'statefulsets',
 };
 
 const OwnerReferencesView: React.FC<OwnerReferencesProps> = (props) => {
@@ -40,16 +53,11 @@ const OwnerReferencesView: React.FC<OwnerReferencesProps> = (props) => {
     return null;
   } else if (props.ownerReferences.length == 1) {
     const ownerReference = props.ownerReferences[0];
-    let group = '';
-    const sp = ownerReference.apiVersion.split('/');
-    if (sp.length > 1) {
-      group = sp[0];
-    }
-    const apiVersion = getClusterApiVersionDetail(props.
-      props.cluster, group, ownerReference.apiVersion, ownerReference.kind) as ClusterServerGroup;
+    const api = ownerReference.apiVersion.includes('/') ? 'apis' : 'api';
+    const resourceName = ownerResourceNames[ownerReference.kind] || `${ownerReference.kind.toLowerCase()}s`;
     const address = props.namespace
-      ? `${props.api}/${apiVersion?.groupVersion}/namespaces/${props.namespace}/${apiVersion.name || props.plural}/${ownerReference.name}`
-      : `${props.api}/${apiVersion?.groupVersion}/${apiVersion.name}/${ownerReference.name}`;
+      ? `${api}/${ownerReference.apiVersion}/namespaces/${props.namespace}/${props.plural || resourceName}/${ownerReference.name}`
+      : `${api}/${ownerReference.apiVersion}/${props.plural || resourceName}/${ownerReference.name}`;
     getOwnerReferenceInfo(address);
     return (
       <>

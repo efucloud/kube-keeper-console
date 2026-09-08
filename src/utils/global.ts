@@ -2,8 +2,7 @@ import type {
   AccessTokenResponse,
   ClientInformation,
 } from "@/services/common.d";
-import type { ClusterServerGroup } from "@/services/kubernetes";
-import { aesDecrypt, aesEncrypt } from "@/utils/crypto";
+import { aesEncrypt } from "@/utils/crypto";
 import * as yaml from "js-yaml";
 import pako from "pako";
 // 系统认证重定向地址
@@ -11,77 +10,45 @@ const systemOauthUrl = "se";
 //保存访问不同组织的token 信息
 const tokenKey = "ke";
 //保存组织信息
+const removeStoredClusterApiVersions = (clusterCode: string) => {
+  localStorage.removeItem(`${clusterCode}|-`);
+};
+
 export const saveClusterVersion = (clusterCode: string, version: string) => {
+  removeStoredClusterApiVersions(clusterCode);
   localStorage.setItem(`${clusterCode}|v`, version);
 };
 export const getClusterVersion = (clusterCode: string): string => {
   return localStorage.getItem(`${clusterCode}|v`) || "";
 };
-export const saveClusterApiVersions = (clusterCode: string, groups: string) => {
-  localStorage.setItem(`${clusterCode}|-`, groups);
+export type ClusterApiVersion = {
+  group: string;
+  version: string;
+  groupVersion: string;
 };
-export const getClusterApiVersionDetail = (
-  clusterCode: string,
-  group: string,
-  version: string,
-  kind: string
-): ClusterServerGroup => {
-  const secretKey = "asdfS2324A><:..";
-  const info = localStorage.getItem(`${clusterCode}|-`) || "[]";
-  if (info && info !== "[]") {
-    const decryptedInfo = aesDecrypt(info, secretKey);
-    const groups = JSON.parse(decryptedInfo) as ClusterServerGroup[];
-    if (groups && groups.length > 0) {
-      for (let i = 0; i < groups.length; i++) {
-        if (groups[i].group === group && groups[i].kind === kind) {
-          if (groups[i].name && groups[i].name !== "") {
-            if (!groups[i].name?.includes("/")) {
-              return groups[i];
-            }
-          }
-        }
-      }
-    }
-  }
 
-  return {
-    group: group,
-    version: version,
-    groupVersion: `${group}/${version}`,
-  } as ClusterServerGroup;
-};
 export const getClusterApiVersions = (
   clusterCode: string,
   groupVersions: string[],
-  kind: string
-): ClusterServerGroup => {
-  const secretKey = "asdfS2324A><:..";
-  const info = localStorage.getItem(`${clusterCode}|-`) || "[]";
-  if (info && info !== "[]") {
-    const decryptedInfo = aesDecrypt(info, secretKey);
-    const groups = JSON.parse(decryptedInfo) as ClusterServerGroup[];
-    if (groups && groups.length > 0) {
-      for (let i = 0; i < groups.length; i++) {
-        if (
-          groupVersions.includes(groups[i].groupVersion) &&
-          groups[i].kind === kind
-        ) {
-          return groups[i];
-        }
-      }
-    }
-  }
-  let sp = groupVersions[0].split("/");
+  _kind: string
+): ClusterApiVersion => {
+  removeStoredClusterApiVersions(clusterCode);
+  const groupVersion = groupVersions[0] || "";
+  const separator = groupVersion.lastIndexOf("/");
+  const group = separator >= 0 ? groupVersion.slice(0, separator) : "";
+  const version = separator >= 0 ? groupVersion.slice(separator + 1) : groupVersion;
+
   return {
-    group: sp[0],
-    version: sp[1],
-    groupVersion: groupVersions[0],
-  } as ClusterServerGroup;
+    group,
+    version,
+    groupVersion,
+  };
 };
 export const saveClusterFeatures = (
   clusterCode: string,
   features: string[]
 ) => {
+  removeStoredClusterApiVersions(clusterCode);
   localStorage.setItem(`${clusterCode}|f`, JSON.stringify(features));
 };
 export const getClusterFeatures = (clusterCode: string): string[] => {

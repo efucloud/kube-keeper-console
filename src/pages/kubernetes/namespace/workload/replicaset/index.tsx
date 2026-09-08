@@ -1003,7 +1003,6 @@ const IndexDashboard: React.FC = () => {
         visibleView={ownerVisible}
         ownerReferences={patchReplicaSet?.metadata?.ownerReferences || []}
         setVisible={setOwnerVisible}
-        api='apis'
       />}
       <AICopilot
         view='list'

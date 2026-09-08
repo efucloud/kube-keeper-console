@@ -5,13 +5,12 @@ import {
   Card, Col, Divider, message, Row, Statistic, Tag, Tooltip, } from 'antd';
 import React, { useEffect, useState } from 'react';
 import {
-  clusterServerGroups, getClusterInfo, getClusterResourceDashboard, } from '@/services/cluster.api';
+  getClusterInfo, getClusterResourceDashboard, } from '@/services/cluster.api';
 import type { ClusterDashboard } from '@/services/dashboard';
-import type { ClusterServerGroup } from '@/services/kubernetes';
 import type { ClusterDetail } from '@/services/cluster';
 import { syncClusterNamespace } from '@/services/cluster.api';
 import { getClusterResource } from '@/utils/cluster';
-import { appendKubernetesViewQuery, getColorPrimary, getCurrentViewInfo, saveClusterApiVersions, saveClusterFeatures } from '@/utils/global';
+import { appendKubernetesViewQuery, getColorPrimary, getCurrentViewInfo, saveClusterFeatures } from '@/utils/global';
 import AICopilot from '../../components/ai';
 
 const IndexDashboard: React.FC = () => {
@@ -37,11 +36,6 @@ const IndexDashboard: React.FC = () => {
       if (data?.features && data?.features.length > 0) {
         saveClusterFeatures(cluster, data?.features || []);
       }
-      //获取集群资源
-      clusterServerGroups({ cluster: cluster }).then((res) => {
-        const groups = res as string;
-        saveClusterApiVersions(cluster, groups);
-      });
     }
 
   };

@@ -199,26 +199,6 @@ export async function clusterConnectCheck<KubernetesVersion>(
     ...(options || {}),
   });
 }
-//csg
-//csg
-//请求方法: GET
-//请求地址: /api/v1/cluster/{cluster}/csg
-//参数名: cluster 参数类型: string 参数位置: path 是否必须: true  参数说明: 集群编码
-export async function clusterServerGroups(
-  params: {
-    cluster: string;// 集群编码
-  },
-  options?: { [key: string]: any }) {
-  const { cluster, ...rest } = params;
-  return request(`/api/v1/cluster/${cluster}/csg`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    params: { ...rest },
-    ...(options || {}),
-  });
-}
 //获取集群信息
 //获取集群信息
 //请求方法: GET

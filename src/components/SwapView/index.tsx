@@ -3,12 +3,12 @@ import { message, Select, Space, Empty, Button, Divider } from 'antd';
 import type { SelectProps } from 'antd/lib';
 import debounce from 'lodash/debounce';
 import React, { useEffect, useState } from 'react';
-import type { ClusterServerGroup, UserAccessCluster, UserAccessClusterList } from '@/services/kubernetes';
+import type { UserAccessCluster, UserAccessClusterList } from '@/services/kubernetes';
 import { canAccessClusterNamespaces, canAccessClusters } from '@/services/personal.api';
-import { appendKubernetesViewQuery, getCurrentViewInfo, saveClusterApiVersions, saveClusterFeatures, saveClusterVersion } from '@/utils/global';
+import { appendKubernetesViewQuery, getCurrentViewInfo, saveClusterFeatures, saveClusterVersion } from '@/utils/global';
 import { ClusterNamespaceDetail, ClusterNamespaceDetailList } from "@/services/cluster_namespace";
 import { syncClusterNamespace } from "@/services/cluster.api";
-import { clusterServerGroups, getClusterInfo } from "@/services/cluster.api";
+import { getClusterInfo } from "@/services/cluster.api";
 import { ClusterDetail } from '@/services/cluster';
 
 export const SwapView: React.FC = () => {
@@ -48,16 +48,9 @@ export const SwapView: React.FC = () => {
         });
       }
       setClusterLit(options);
-      res.data.map((item: UserAccessCluster) => {
+      res.data.forEach((item: UserAccessCluster) => {
         saveClusterVersion(item.code, `${item.version?.major || 0}.${item.version?.minor || 0}`)
         saveClusterFeatures(item.code, item?.features || []);
-        //获取集群资源
-        clusterServerGroups({ cluster: item.code }).then(
-          (res) => {
-            const groups = res as string;
-            saveClusterApiVersions(item.code, groups);
-          }
-        );
       });
     } else {
       setClusterLit([]);
@@ -72,11 +65,6 @@ export const SwapView: React.FC = () => {
       if (data?.features && data?.features.length > 0) {
         saveClusterFeatures(cluster, data?.features || []);
       }
-      //获取集群资源
-      clusterServerGroups({ cluster: cluster }).then((res) => {
-        const groups = res as string;
-        saveClusterApiVersions(cluster, groups);
-      });
     }
 
   };

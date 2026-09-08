@@ -1208,7 +1208,6 @@ const IndexDashboard: React.FC = () => {
         visibleView={ownerVisible}
         ownerReferences={patchPod?.metadata?.ownerReferences || []}
         setVisible={setOwnerVisible}
-        api='apis'
       />}
       <AICopilot
         view='list'

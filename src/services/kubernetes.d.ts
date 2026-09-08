@@ -28,15 +28,6 @@ export type ApplicationRenderResult = {
   successes?: ApplicationKubernetesResource[];
   failures?: ApplicationKubernetesResource[];
 } ; 
-// ClusterServerGroup 集群资源接口
-export type ClusterServerGroup = { 
-  groupVersion: string;
-  group?: string;
-  version: string;
-  kind?: string;
-  scope?: string;
-  name?: string;
-} ; 
 // ClusterServerGroupCheck 集群资源接口检测
 export type ClusterServerGroupCheck = { 
   apiVersion?: string;
@@ -47,7 +38,7 @@ export type ClusterServerGroupCheck = {
   exist: boolean;
   plural?: string;
 } ; 
-// ClusterServerGroup 集群资源接口
+// ClusterServerGroupChecks 集群资源接口检测列表
 export type ClusterServerGroupChecks = ClusterServerGroupCheck[];
 export type ClusterTerminalPodInfo = { 
   cluster?: string;

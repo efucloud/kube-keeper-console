@@ -1,7 +1,6 @@
-import { clusterServerGroups } from "@/services/cluster.api";
-import { ClusterServerGroup, UserAccessCluster, UserAccessClusterList } from "@/services/kubernetes";
+import { UserAccessCluster, UserAccessClusterList } from "@/services/kubernetes";
 import { canAccessClusters } from "@/services/personal.api";
-import { getColorPrimary, saveClusterApiVersions, saveClusterFeatures, saveClusterVersion } from "@/utils/global";
+import { getColorPrimary, saveClusterFeatures, saveClusterVersion } from "@/utils/global";
 import { FormattedMessage, useIntl } from "@umijs/max";
 import { Card, Divider, Input, List, Skeleton, Space, Tag } from "antd";
 import { useEffect, useState } from "react";
@@ -56,16 +55,9 @@ const ClusterView: React.FC = () => {
         } else {
           setAccessClusters([...accessClusters, ...data.data]);
         }
-        data.data.map((item: UserAccessCluster) => {
+        data.data.forEach((item: UserAccessCluster) => {
           saveClusterVersion(item.code, `${item.version?.major || 0}.${item.version?.minor || 0}`)
           saveClusterFeatures(item.code, item?.features || []);
-          //获取集群资源
-          clusterServerGroups({ cluster: item.code }).then(
-            (res) => {
-              const groups = res as string;
-              saveClusterApiVersions(item.code, groups);
-            }
-          );
         });
       } else {
         setAccessClusters([]);
