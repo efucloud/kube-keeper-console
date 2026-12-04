@@ -288,11 +288,20 @@ export const getColorPrimary = (): string => {
 // 获取 token（当前组织）
 export const getToken = (): AccessTokenResponse => {
   const token = JSON.parse(localStorage.getItem(tokenKey) || "{}");
-  if (token?.timestamp > Date.now()) {
+  if (isTokenExpired(token?.timestamp)) {
     deleteToken();
     return {} as AccessTokenResponse;
   }
   return token;
+};
+
+export const isTokenExpired = (timestamp?: number) => {
+  if (!timestamp) {
+    return false;
+  }
+  // 后端返回秒级时间戳；兼容历史上可能写入的毫秒级时间戳。
+  const expiresAt = timestamp < 1_000_000_000_000 ? timestamp * 1000 : timestamp;
+  return expiresAt <= Date.now();
 };
 
 // 添加 token 到 localStorage

@@ -219,9 +219,15 @@ export type MonitorPrometheusConfig = {
 } ; 
 //远程地址
 export type OidcConfig = { 
+  enable: boolean;
   issuer: string;
   clientId: string;
 } ; 
+// LoginByPassword 用户名/手机号码/邮箱 + 密码登录
+export type LoginByPassword = {
+  username: string;
+  password: string;
+} ;
 // OidcRequestToken oidc认证获取token请求结构
 export type OidcRequestToken = { 
   //客户端ID

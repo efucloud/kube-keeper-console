@@ -4,6 +4,7 @@ import {
   getClientData,
   getI18nLanguage,
   getToken,
+  isTokenExpired,
 } from "@/utils/global";
 import type { RequestConfig } from "@umijs/max";
 import { getLocale } from "@umijs/max";
@@ -45,10 +46,13 @@ const authHeaderInterceptor = (url: string, options: RequestConfig) => {
   };
   // 组织接口
   const token = getToken();
-  if (token?.timestamp > Date.now()) {
+  if (token?.access_token && isTokenExpired(token.timestamp)) {
     console.log("token过期");
-    // 重定向到登录页
-    window.location.href = `/index`;
+    deleteToken();
+    if (window.location.pathname !== "/login") {
+      window.location.href = `/login`;
+      return { url: `${url}`, options };
+    }
   }
   let authorization = "";
   if (token && token?.access_token) {
@@ -92,8 +96,14 @@ export const errorConfig: RequestConfig = {
         const { data, status } = response;
         const errResponse = data as unknown as ResponseError;
         if (status === 401) {
+          const requestUrl = response.config?.url || response.request?.responseURL || "";
+          if (requestUrl.includes("/api/v1/oauth/password")) {
+            return;
+          }
           deleteToken();
-          window.location.href = `/login`;
+          if (window.location.pathname !== "/login") {
+            window.location.href = `/login`;
+          }
           return;
         } else if (status === 409) {
           if (getI18nLanguage() === "en-US") {

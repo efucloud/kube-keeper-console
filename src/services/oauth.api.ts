@@ -1,6 +1,6 @@
 import { request } from '@umijs/max';
 
-import { AuthedUserInfo, AccessTokenResponse, LoginByOIDC } from './common.d';
+import { AuthedUserInfo, AccessTokenResponse, LoginByOIDC, LoginByPassword } from './common.d';
 
 //获取认证地址
 //获取认证地址
@@ -34,6 +34,19 @@ export async function getUserinfo<AuthedUserInfo>(  options?: { [key: string]: a
 //请求地址: /api/v1/oauth/oidc
 export async function loginByOidc<AccessTokenResponse>(  data: LoginByOIDC,   options?: { [key: string]: any }) {
   return request<AccessTokenResponse>(`/api/v1/oauth/oidc`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data,
+    ...(options || {}),
+  });
+}
+//用户名/手机号码/邮箱 + 密码登录，仅在OIDC关闭时可用
+//请求方法: POST
+//请求地址: /api/v1/oauth/password
+export async function loginByPassword<AccessTokenResponse>(  data: LoginByPassword,   options?: { [key: string]: any }) {
+  return request<AccessTokenResponse>(`/api/v1/oauth/password`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
