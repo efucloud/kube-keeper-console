@@ -16,7 +16,6 @@ yarn-error.log
 
 /coverage
 .idea
-package-lock.json
 *bak
 .vscode
 
