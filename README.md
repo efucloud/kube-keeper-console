@@ -9,19 +9,19 @@
 安装依赖：
 
 ```shell
-yarn install --frozen-lockfile
+npm ci
 ```
 
 启动开发环境：
 
 ```shell
-yarn dev
+npm run dev
 ```
 
 执行生产构建：
 
 ```shell
-yarn build
+npm run build
 ```
 
 ## Docker 镜像
@@ -34,7 +34,7 @@ yarn build
 
 仓库包含以下自动化流程：
 
-- 分支 push / PR 时安装依赖并执行 `yarn build`
+- 分支 push / PR 时安装依赖并执行 `npm run build`
 - 推送 Git tag 时基于根目录 `Dockerfile` 构建并发布镜像到 `ghcr.io/efucloud/kube-keeper-console`
 
 ## 发布

@@ -16,8 +16,8 @@ DEFAULT_IMAGE_TAG="v1.0.0.$(date +'%Y%m%d%H%M')"
 
 IMAGE_TAG="${IMAGE_TAG:-${DEFAULT_IMAGE_TAG}}"
 
-if ! command -v yarn >/dev/null 2>&1; then
-  echo "yarn command not found"
+if ! command -v npm >/dev/null 2>&1; then
+  echo "npm command not found"
   exit 1
 fi
 
@@ -60,7 +60,7 @@ echo "Build date: ${BUILD_DATE}"
 
 if [[ "${SKIP_FRONTEND_BUILD}" != "true" ]]; then
   echo "frontend build start"
-  yarn --cwd "${ROOT_DIR}" build
+  npm --prefix "${ROOT_DIR}" run build
 fi
 
 BUILD_ARGS=(

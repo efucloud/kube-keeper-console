@@ -9,19 +9,19 @@ Enterprise frontend for Kubernetes cluster management.
 Install dependencies:
 
 ```shell
-yarn install --frozen-lockfile
+npm ci
 ```
 
 Start the development server:
 
 ```shell
-yarn dev
+npm run dev
 ```
 
 Run a production build:
 
 ```shell
-yarn build
+npm run build
 ```
 
 ## Docker Image
@@ -34,7 +34,7 @@ Image publishing is handled by GitHub Actions and targets `ghcr.io/efucloud/kube
 
 The repository includes the following automation:
 
-- On branch push / pull request, install dependencies and run `yarn build`
+- On branch push / pull request, install dependencies and run `npm run build`
 - On Git tag push, build and publish the image from the root `Dockerfile` to `ghcr.io/efucloud/kube-keeper-console`
 
 ## Release

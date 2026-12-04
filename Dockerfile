@@ -4,18 +4,18 @@ FROM registry.cn-shenzhen.aliyuncs.com/efucloud-public/node-python3:20-alpine AS
 WORKDIR /app
 
 # 1. 先只复制依赖文件（触发缓存）
-COPY package.json yarn.lock ./
+COPY package.json package-lock.json ./
 
 # 2. 安装依赖（含 devDependencies，因为 Umi 需要）
-# 使用 --frozen-lockfile 确保一致性
-ENV YARN_REGISTRY=https://registry.npmmirror.com
-RUN yarn install --frozen-lockfile --non-interactive
+# 使用 npm ci 严格按锁文件安装
+ENV NPM_CONFIG_REGISTRY=https://registry.npmmirror.com
+RUN npm ci --no-audit --no-fund
 
 # 3. 再复制源码（这一步变动频繁，放最后）
 COPY . .
 
 # 4. 执行构建
-RUN yarn build
+RUN npm run build
 
 
 # 运行阶段
