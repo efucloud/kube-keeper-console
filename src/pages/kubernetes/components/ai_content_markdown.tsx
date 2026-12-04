@@ -5,6 +5,7 @@ import {
   RightOutlined,
 } from '@ant-design/icons';
 import { GPTVis } from '@antv/gpt-vis';
+import { Editor } from '@monaco-editor/react';
 import { Flex, Tag, Typography } from 'antd';
 import MarkdownIt from 'markdown-it';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -397,6 +398,40 @@ const PlainCodeBlock: React.FC<{
   </div>
 );
 
+const LogCodeBlock: React.FC<{ codeStr: string }> = ({ codeStr }) => {
+  const lineCount = useMemo(
+    () => Math.max(codeStr.split('\n').length, 1),
+    [codeStr],
+  );
+  const height = Math.min(Math.max(lineCount * 22 + 24, 120), 420);
+
+  return (
+    <Editor
+      language="log"
+      theme="log-theme"
+      height={`${height}px`}
+      value={codeStr}
+      options={{
+        readOnly: true,
+        minimap: { enabled: false },
+        scrollBeyondLastLine: false,
+        wordWrap: 'on',
+        wrappingStrategy: 'advanced',
+        lineNumbers: 'on',
+        glyphMargin: false,
+        folding: true,
+        lineDecorationsWidth: 8,
+        overviewRulerLanes: 0,
+        renderLineHighlight: 'none',
+        occurrencesHighlight: 'off',
+        selectionHighlight: false,
+        contextmenu: false,
+        tabSize: 2,
+      }}
+    />
+  );
+};
+
 const MarkdownHtmlBlock: React.FC<{ html: string }> = ({ html }) => (
   <div
     style={{
@@ -430,12 +465,6 @@ const renderSpecialCodeBlock = (
   }
 
   if (normalizedLang === 'log') {
-    const block = (
-      <PlainCodeBlock
-        codeStr={normalizedCode}
-        language="log"
-      />
-    );
     return (
       <CollapsedCodeBlock
         language={normalizedLang}
@@ -443,7 +472,7 @@ const renderSpecialCodeBlock = (
         streaming={streaming}
         intl={intl}
       >
-        {block}
+        <LogCodeBlock codeStr={normalizedCode} />
       </CollapsedCodeBlock>
     );
   }
