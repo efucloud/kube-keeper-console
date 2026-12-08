@@ -32,5 +32,8 @@ LABEL org.opencontainers.image.created=${BUILD_DATE}
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 
+RUN grep -Fq 'try_files $uri $uri/ /index.html;' /etc/nginx/conf.d/default.conf \
+    && nginx -t
+
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
