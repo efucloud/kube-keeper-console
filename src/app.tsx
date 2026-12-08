@@ -9,8 +9,13 @@ import defaultSettings from '../config/defaultSettings';
 import { errorConfig } from './requestErrorConfig';
 import { getUserinfo } from '@/services/oauth.api';
 import type { AuthedUserInfo } from '@/services/common.d';
-const indexPath = '/index';
-import { appendKubernetesViewQuery, getCurrentViewInfo, getI18nLanguage } from '@/utils/global';
+import { redirectToAuth } from '@/utils/auth';
+import {
+  appendKubernetesViewQuery,
+  getCurrentViewInfo,
+  getI18nLanguage,
+  getToken,
+} from '@/utils/global';
 import buildAccess from './access';
 import 'monaco-editor/min/vs/editor/editor.main.css';
 import * as monaco from 'monaco-editor';
@@ -70,7 +75,7 @@ export async function getInitialState(): Promise<{
       const data = await getUserinfo();
       return data as AuthedUserInfo;
     } catch (error) {
-      history.push(indexPath);
+      await redirectToAuth();
       return undefined;
     }
   };
@@ -114,7 +119,15 @@ export async function getInitialState(): Promise<{
     return app as AppListProps;
   };
   const { location } = history;
-  if (location.pathname === '/' || location.pathname === '/index' || location.pathname.startsWith('/login') || location.pathname.startsWith('/oauth/callback')) {
+  const isLoginPage = location.pathname.startsWith('/login');
+  const isOauthCallback = location.pathname.startsWith('/oauth/callback');
+  const token = getToken();
+
+  if (!isLoginPage && !isOauthCallback && !token.access_token) {
+    await redirectToAuth();
+  }
+
+  if (location.pathname === '/' || location.pathname === '/index' || isLoginPage || isOauthCallback) {
     return {
       appList: await fetchAppList(),
       currentUser: {} as AuthedUserInfo,
@@ -270,8 +283,8 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
         return;
       }
       // 如果没有登录，重定向到 login
-      if (!initialState?.currentUser && location.pathname !== indexPath) {
-        history.push(indexPath);
+      if (!initialState?.currentUser && location.pathname !== '/login') {
+        void redirectToAuth();
       }
     },
     bgLayoutImgList: [

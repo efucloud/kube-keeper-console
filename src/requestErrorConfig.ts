@@ -10,6 +10,7 @@ import type { RequestConfig } from "@umijs/max";
 import { getLocale } from "@umijs/max";
 import { notification } from "antd";
 import md5 from "crypto-js/md5";
+import { redirectToAuth } from "@/utils/auth";
 
 // 错误处理方案： 错误类型
 enum ErrorShowType {
@@ -49,10 +50,8 @@ const authHeaderInterceptor = (url: string, options: RequestConfig) => {
   if (token?.access_token && isTokenExpired(token.timestamp)) {
     console.log("token过期");
     deleteToken();
-    if (window.location.pathname !== "/login") {
-      window.location.href = `/login`;
-      return { url: `${url}`, options };
-    }
+    void redirectToAuth();
+    return { url: `${url}`, options };
   }
   let authorization = "";
   if (token && token?.access_token) {
@@ -101,9 +100,7 @@ export const errorConfig: RequestConfig = {
             return;
           }
           deleteToken();
-          if (window.location.pathname !== "/login") {
-            window.location.href = `/login`;
-          }
+          void redirectToAuth();
           return;
         } else if (status === 409) {
           if (getI18nLanguage() === "en-US") {

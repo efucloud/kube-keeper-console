@@ -1,5 +1,6 @@
 // utils/imageDownload.ts
 
+import { redirectToAuth } from "./auth";
 import { getToken } from "./global";
 
 export async function namespaceImageDownload(params: {
@@ -29,6 +30,9 @@ export async function namespaceImageDownload(params: {
     });
 
     if (!response.ok) {
+      if (response.status === 401) {
+        await redirectToAuth();
+      }
       // 尝试读取错误信息（可能是 JSON 或文本）
       let errorMessage = `下载失败: ${response.status} ${response.statusText}`;
       try {

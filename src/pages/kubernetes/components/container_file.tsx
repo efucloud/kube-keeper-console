@@ -51,6 +51,7 @@ import type {
   PodFileList,
   PodFilePath,
 } from '@/services/pod.d';
+import { redirectToAuth } from '@/utils/auth';
 import { customSchema, getToken } from '@/utils/global';
 
 export type ContainerFileProps = {
@@ -793,6 +794,9 @@ const fetchFileBlob = async (
   );
 
   if (!response.ok) {
+    if (response.status === 401) {
+      await redirectToAuth();
+    }
     let errorMessage =
       response.statusText || `Request failed: ${response.status}`;
     try {
@@ -853,6 +857,9 @@ const uploadFile = async (
   );
 
   if (!response.ok) {
+    if (response.status === 401) {
+      await redirectToAuth();
+    }
     let errorMessage =
       response.statusText || `Request failed: ${response.status}`;
     try {

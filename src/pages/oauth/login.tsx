@@ -6,14 +6,14 @@ import {
 } from '@ant-design/icons';
 import { Alert, Button, Form, Input, Spin, Typography } from 'antd';
 import { createStyles } from 'antd-style';
-import { nanoid } from 'nanoid';
 import React, { useCallback, useEffect, useState } from 'react';
 import type {
   AccessTokenResponse,
   LoginByPassword,
   OidcConfig,
 } from '@/services/common.d';
-import { getAuthorizeInfo, loginByPassword } from '@/services/oauth.api';
+import { loginByPassword } from '@/services/oauth.api';
+import { buildOidcAuthorizeUrl, getAuthConfig } from '@/utils/auth';
 import { addToken, getToken } from '@/utils/global';
 
 const { Text, Title } = Typography;
@@ -248,7 +248,7 @@ const LoginIndex: React.FC = () => {
     setConfigLoading(true);
     setConfigError('');
     try {
-      const result = (await getAuthorizeInfo()) as OidcConfig;
+      const result = (await getAuthConfig()) as OidcConfig;
       setOauthConfig(result);
     } catch {
       setConfigError('无法获取认证方式，请重试。');
@@ -270,14 +270,7 @@ const LoginIndex: React.FC = () => {
     if (!oauthConfig?.enable) {
       return;
     }
-    const redirectUri = `${window.location.origin}/oauth/callback`;
-    const state = nanoid(20);
-    const authorizeUrl =
-      `${oauthConfig.issuer.replace(/\/$/, '')}/oauth/authorize` +
-      `?redirect_uri=${encodeURIComponent(redirectUri)}` +
-      `&client_id=${encodeURIComponent(oauthConfig.clientId)}` +
-      `&response_type=code&state=${state}`;
-    window.location.replace(authorizeUrl);
+    window.location.replace(buildOidcAuthorizeUrl(oauthConfig));
   }, [oauthConfig]);
 
   const handleLogin = async (values: LoginFormValues) => {
